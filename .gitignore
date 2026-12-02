@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 日志与临时文件
+*.log
+.DS_Store
+
+# Nginx 本地运行产物与自签证书
+deploy/nginx/certs/
+deploy/nginx/logs/
+deploy/nginx/temp/
+deploy/nginx/*.pid
+
+# 本地运行数据与工具产物
+data/
+.screenshots/
+.trae-html-share-packages/

@@ -1,0 +1,65 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  error:
+    # 不向客户端暴露异常消息、堆栈与绑定错误
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+spring:
+  application:
+    name: demo-backend
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 50MB
+  mvc:
+    # 没有匹配的 handler 时抛异常，交给全局异常处理返回 404
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      # 纯 API 服务，关闭静态资源映射，避免静态资源兜底掩盖未知路径
+      add-mappings: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ===== 数据库连接配置：账号密码在这里改，也可以用下面的环境变量覆盖 =====
+    # DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASSWORD
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:demo}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # 数据库连不上时快速失败，方便前端看到明确报错
+      connection-timeout: 3000
+      maximum-pool-size: 10
+  sql:
+    init:
+      # 默认不自动执行；首次初始化时用环境变量 SQL_INIT_MODE=always 启动一次即可执行 db/init.sql
+      mode: ${SQL_INIT_MODE:never}
+      schema-locations: classpath:db/init.sql
+      encoding: UTF-8
+      continue-on-error: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  # 广场图片保存目录，默认在后端运行目录下；生产可用 APP_UPLOAD_DIR 指定绝对路径
+  upload-dir: ${APP_UPLOAD_DIR:./data/uploads}
+  # 可信反向代理地址：仅当直连地址在此列表时才读取 X-Forwarded-For / X-Real-IP 识别真实客户端 IP
+  trusted-proxies: ${APP_TRUSTED_PROXIES:127.0.0.1,::1,0:0:0:0:0:0:0:1}
+  # 初始管理员：仅在系统没有任何管理员时按这两个环境变量创建，注册接口不会授予管理员
+  bootstrap-admin:
+    username: ${APP_BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+  # 过期登录令牌清理任务
+  token-cleanup:
+    fixed-delay-ms: ${TOKEN_CLEANUP_INTERVAL_MS:3600000}
+    initial-delay-ms: ${TOKEN_CLEANUP_INITIAL_DELAY_MS:60000}
+
